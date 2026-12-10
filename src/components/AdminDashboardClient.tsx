@@ -228,6 +228,7 @@ export function AdminDashboardClient({
     },
   ]);
   const [uploadingImage, setUploadingImage] = useState(false);
+  const [imageUrlInput, setImageUrlInput] = useState("");
   const [savingProduct, setSavingProduct] = useState(false);
 
   // Quick creation states
@@ -1520,6 +1521,27 @@ export function AdminDashboardClient({
                       )}
                     </div>
                   ))}
+                </div>
+                <div className="flex gap-2 pt-1">
+                  <input
+                    type="url"
+                    value={imageUrlInput}
+                    onChange={(e) => setImageUrlInput(e.target.value)}
+                    placeholder="Or paste image URL (https://...)"
+                    className="flex-1 rounded-xl border border-[#DFD4BC] bg-[#F8F5EE] px-3 py-2 text-xs"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const trimmed = imageUrlInput.trim();
+                      if (!trimmed) return;
+                      setPImages((prev) => [trimmed, ...prev]);
+                      setImageUrlInput("");
+                    }}
+                    className="rounded-xl border border-[#0A0A0A] px-3.5 py-2 text-xs font-semibold hover:bg-[#0A0A0A] hover:text-white transition-colors cursor-pointer"
+                  >
+                    Add URL
+                  </button>
                 </div>
               </div>
 

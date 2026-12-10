@@ -10,17 +10,32 @@ An international luxury perfume e-commerce application built with **Next.js (App
 - **Shopping Bag & WhatsApp Checkout:** Persistent Zustand cart, wishlist, side-by-side scent comparison, recently viewed history, promo codes, and direct WhatsApp order checkout (`+92 347 1905507`).
 - **Protected Admin Dashboard:** JWT-authenticated `/admin` portal for managing perfumes, image uploads, sizes/pricing/stock, categories, brands, discount codes, order statuses, and reviews.
 
-## Getting Started
+## Local Development
 
-1. Copy `.env.example` to `.env` and configure your PostgreSQL `DATABASE_URL` and secrets (or use the built-in local PostgreSQL runner in `scripts/with-db.mjs`).
+1. Copy `.env.example` to `.env` (or use the built-in local PostgreSQL runner in `scripts/with-db.mjs`).
 2. Install dependencies and generate Prisma Client:
    ```bash
    npm install
-   npx prisma generate
    npm run db:push
    npm run db:seed
    ```
-3. Run the development or production server:
+3. Run the development server:
    ```bash
    npm run dev
+   ```
+
+## Deploying to Vercel
+
+1. Create a managed PostgreSQL database (such as **Neon**, **Supabase**, or **Prisma Postgres** from the Vercel Marketplace) and copy its `DATABASE_URL` (`postgresql://...?sslmode=require`).
+2. Import this GitHub repository into **Vercel** and add these **Environment Variables**:
+   - `DATABASE_URL` — Your hosted PostgreSQL connection string
+   - `ADMIN_JWT_SECRET` — A strong random 32+ character secret
+   - `ADMIN_DEFAULT_EMAIL` — Admin login email
+   - `ADMIN_DEFAULT_PASSWORD` — Admin login password
+   - `NEXT_PUBLIC_WHATSAPP_NUMBER` — `923471905507`
+3. Deploy on Vercel (`npm run build` automatically runs `prisma generate && next build --webpack`).
+4. Push the schema and seed initial products into your production database once from your terminal using your production `DATABASE_URL`:
+   ```bash
+   npx prisma db push
+   npx tsx prisma/seed.ts
    ```

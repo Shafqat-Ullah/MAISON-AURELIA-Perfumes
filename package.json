@@ -5,7 +5,8 @@
   "scripts": {
     "dev": "node scripts/with-db.mjs next dev --webpack",
     "dev:next-only": "next dev --webpack",
-    "build": "next build --webpack",
+    "postinstall": "prisma generate",
+    "build": "prisma generate && next build --webpack",
     "start": "node scripts/with-db.mjs next start",
     "lint": "eslint",
     "db:start": "pglite-server -d ./prisma/pgdata -p 5432 -m 10",

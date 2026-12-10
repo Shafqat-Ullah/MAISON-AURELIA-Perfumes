@@ -38,12 +38,24 @@ export async function POST(request: NextRequest) {
       );
     }
 
+    const buffer = Buffer.from(await file.arrayBuffer());
+
+    // On serverless environments like Vercel (read-only filesystem), return an inline data URL for images <= 2MB
+    if (process.env.VERCEL === "1") {
+      if (file.size > 2 * 1024 * 1024) {
+        return NextResponse.json(
+          { error: "On serverless hosting, please upload images under 2MB or paste an image URL." },
+          { status: 400 }
+        );
+      }
+      const dataUrl = `data:${file.type};base64,${buffer.toString("base64")}`;
+      return NextResponse.json({ url: dataUrl }, { status: 201 });
+    }
+
     const ext = file.type === "image/png" ? "png" : file.type === "image/webp" ? "webp" : "jpg";
     const safeName = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`;
     const uploadDir = path.join(process.cwd(), "public", "uploads");
     await fs.mkdir(uploadDir, { recursive: true });
-
-    const buffer = Buffer.from(await file.arrayBuffer());
     await fs.writeFile(path.join(uploadDir, safeName), buffer);
 
     return NextResponse.json({ url: `/uploads/${safeName}` }, { status: 201 });
